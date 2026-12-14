@@ -954,6 +954,9 @@ local function specialEN(t)
   -- Life Tap: "Converts 58 Health into 58 Mana for you."
   local hc, mg = match(t, "converts (" .. NUM .. ") health into (" .. NUM .. ") mana")
   if hc then return { healthCost = num(hc), manaGain = num(mg) } end
+  -- Demon Skin / Demon Armor on Forever's English client: "increases health regeneration by 3 health per 5 sec."
+  n = match(t, "increases health regeneration by (" .. NUM .. ") health per " .. NUM .. " sec")
+  if n then return { heal = D(n) } end
   return nil
 end
 
@@ -1044,6 +1047,21 @@ local function specialDE(t)
   n = match(t, "absorbiert dabei (" .. NUM .. ") punkt") or match(t, "absorbiert (" .. NUM .. ") punkt")
     or match(t, "absorbiert (" .. NUM .. ") [a-z]*schaden") or match(t, "der (" .. NUM .. ") schaden absorbiert")
   if n then return { absorb = num(n) } end
+  -- Mana totems: "alle 2 Sekunden 4 Punkt(e) Mana wiederherstellt", "alle 3 Sek. 88 Mana wiederherstellt"
+  local restore = match(t, "(" .. NUM .. ") punkt%(e%) mana wiederherstellt")
+    or match(t, "(" .. NUM .. ") mana wiederherstellt")
+  if restore then return { heal = D(restore) } end
+  -- Demon Skin / Demon Armor: "... 3 Punkt(e) Gesundheit alle 5 Sek. wiederherstellt",
+  -- "stellt alle 5 Sek. 7 Gesundheit wieder her", "Gesundheitsregeneration um 3 Gesundheit pro 5 Sek."
+  restore = match(t, "(" .. NUM .. ") punkt%(e%) gesundheit alle " .. NUM .. " sek")
+    or match(t, "(" .. NUM .. ") gesundheit alle " .. NUM .. " sek")
+    or match(t, "alle " .. NUM .. " sek%.? (" .. NUM .. ") punkt%(e%) gesundheit wiederherstellt")
+    or match(t, "alle " .. NUM .. " sek%.? (" .. NUM .. ") gesundheit wieder her")
+    or match(t, "gesundheitsregeneration um (" .. NUM .. ") gesundheit")
+  if restore then return { heal = D(restore) } end
+  -- Life Tap: "Wandelt 30 Gesundheit in 30 Mana um."
+  local hc, mg = match(t, "wandelt (" .. NUM .. ") gesundheit in (" .. NUM .. ") mana um")
+  if hc then return { healthCost = num(hc), manaGain = num(mg) } end
   return nil
 end
 

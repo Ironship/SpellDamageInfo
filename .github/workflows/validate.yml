@@ -1,0 +1,28 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Lua 5.4 and lupa
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+          python -m pip install --quiet lupa
+      - name: Run Lua 5.4 parser tests
+        run: |
+          set -e
+          for f in tests/test_parser.lua tests/test_estimate.lua tests/test_weapon.lua tests/test_reduction.lua tests/test_coefficients.lua tests/test_smoke.lua tests/test_corpus.lua tests/test_client_texts.lua; do
+            echo "== $f"
+            lua5.4 "$f"
+          done
+      - name: Check Lua 5.1 compatibility and locale independence
+        run: python tests/check_lua51.py
